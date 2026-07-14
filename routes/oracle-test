@@ -1,0 +1,8 @@
+use Illuminate\Support\Facades\DB;
+
+Route::get('/oracle-test', function () {
+    return [
+        'status' => 'Koneksi Oracle Berhasil',
+        'data' => DB::select('select * from dual')
+    ];
+});

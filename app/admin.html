@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KopiKita - Admin & POS System</title>
+    <!-- Tailwind CSS untuk Desain Modern -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-stone-100 font-sans text-stone-800">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- SIDEBAR -->
+        <div class="w-64 bg-stone-900 text-white flex flex-col justify-between">
+            <div class="p-5">
+                <h1 class="text-2xl font-bold tracking-wider text-amber-500 mb-8">
+                    <i class="fa-solid fa-mug-hot mr-2"></i>KopiKita
+                </h1>
+                <nav class="space-y-2">
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg bg-amber-600 text-white transition">
+                        <i class="fa-solid fa-chart-pie w-5"></i><span>Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('kasir')" id="btn-kasir" class="tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-stone-400 hover:bg-stone-800 hover:text-white transition">
+                        <i class="fa-solid fa-cash-register w-5"></i><span>Kasir (POS)</span>
+                    </button>
+                    <button onclick="switchTab('produk')" id="btn-produk" class="tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-stone-400 hover:bg-stone-800 hover:text-white transition">
+                        <i class="fa-solid fa-coffee-bean w-5"></i><span>Kelola Menu</span>
+                    </button>
+                    <button onclick="switchTab('riwayat')" id="btn-riwayat" class="tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-stone-400 hover:bg-stone-800 hover:text-white transition">
+                        <i class="fa-solid fa-history w-5"></i><span>Riwayat Penjualan</span>
+                    </button>
+                </nav>
+            </div>
+            <div class="p-5 border-t border-stone-800 text-xs text-stone-500 text-center">
+                &copy; 2026 KopiKita v1.0
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="flex-1 flex flex-col overflow-y-auto">
+            <!-- TOPBAR -->
+            <header class="bg-white shadow-sm px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h2 id="page-title" class="text-xl font-semibold text-stone-800">Dashboard Overview</h2>
+                <div class="flex items-center space-x-3">
+                    <span class="text-sm font-medium bg-stone-100 px-3 py-1.5 rounded-full text-stone-600">
+                        <i class="fa-solid fa-circle text-emerald-500 text-xs mr-1.5 animate-pulse"></i>Admin Mode
+                    </span>
+                </div>
+            </header>
+
+            <!-- CONTENT TABS -->
+            <main class="p-8 flex-1">
+                
+                <!-- TAB: DASHBOARD -->
+                <div id="tab-dashboard" class="tab-content space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-xs border border-stone-200/60 flex items-center justify-between">
+                            <div>
+                                <p class="text-stone-400 text-sm font-medium uppercase tracking-wider">Total Pendapatan</p>
+                                <h3 id="stat-income" class="text-2xl font-bold mt-1 text-stone-900">Rp 0</h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-xs border border-stone-200/60 flex items-center justify-between">
+                            <div>
+                                <p class="text-stone-400 text-sm font-medium uppercase tracking-wider">Produk Terjual</p>
+                                <h3 id="stat-sold" class="text-2xl font-bold mt-1 text-stone-900">0 Cup</h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-mug-hot"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-xs border border-stone-200/60 flex items-center justify-between">
+                            <div>
+                                <p class="text-stone-400 text-sm font-medium uppercase tracking-wider">Total Menu</p>
+                                <h3 id="stat-items" class="text-2xl font-bold mt-1 text-stone-900">0 Menu</h3>
+                            </div>
+                            <div class="w-12 h-12 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-list"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: KASIR (POS) -->
+                <div id="tab-kasir" class="tab-content hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Daftar Menu -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" id="pos-menu-grid">
+                            <!-- Diisi via JS -->
+                        </div>
+                    </div>
+                    <!-- Keranjang Belanja -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 flex flex-col h-[calc(100vh-200px)] sticky top-24">
+                        <h3 class="text-lg font-bold border-b pb-3 mb-3"><i class="fa-solid fa-shopping-cart mr-2 text-amber-600"></i>Pesanan</h3>
+                        <div class="flex-1 overflow-y-auto space-y-3 pr-1" id="cart-items">
+                            <!-- Diisi via JS -->
+                            <p class="text-stone-400 text-center py-8 text-sm">Keranjang masih kosong</p>
+                        </div>
+                        <div class="border-t pt-4 mt-3 space-y-2">
+                            <div class="flex justify-between font-bold text-lg">
+                                <span>Total:</span>
+                                <span id="cart-total">Rp 0</span>
+                            </div>
+                            <div class="space-y-2 pt-2">
+                                <label class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Uang Bayar (Rp)</label>
+                                <input type="number" id="input-bayar" oninput="hitungKembalian()" class="w-full px-3 py-2 border rounded-lg focus:outline-amber-600" placeholder="Contoh: 50000">
+                            </div>
+                            <div class="flex justify-between text-sm font-medium text-stone-600 py-1">
+                                <span>Kembalian:</span>
+                                <span id="text-kembalian" class="font-bold text-stone-900">Rp 0</span>
+                            </div>
+                            <button onclick="prosesTransaksi()" class="w-full bg-amber-600 text-white font-semibold py-3 rounded-lg hover:bg-amber-700 transition shadow-sm mt-2 cursor-pointer">
+                                Selesaikan Pembayaran
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: KELOLA PRODUK -->
+                <div id="tab-produk" class="tab-content hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Form Tambah -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-200 h-fit">
+                        <h3 class="text-lg font-bold mb-4"><i class="fa-solid fa-plus-circle mr-2 text-amber-600"></i>Tambah Menu Baru</h3>
+                        <form id="form-produk" onsubmit="simpanProduk(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Nama Menu</label>
+                                <input type="text" id="prod-nama" required class="w-full px-3 py-2 border rounded-lg focus:outline-amber-600">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Harga (Rp)</label>
+                                <input type="number" id="prod-harga" required class="w-full px-3 py-2 border rounded-lg focus:outline-amber-600">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Kategori</label>
+                                <select id="prod-kategori" class="w-full px-3 py-2 border rounded-lg focus:outline-amber-600">
+                                    <option value="Coffee">Coffee</option>
+                                    <option value="Non-Coffee">Non-Coffee</option>
+                                    <option value="Snack">Snack</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-stone-900 text-white font-medium py-2 rounded-lg hover:bg-stone-800 transition cursor-pointer">
+                                Tambah ke Menu
+                            </button>
+                        </form>
+                    </div>
+                    <!-- Tabel Daftar Menu -->
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-stone-50 border-b border-stone-200 text-stone-500 font-semibold text-sm">
+                                    <th class="p-4">Nama Menu</th>
+                                    <th class="p-4">Kategori</th>
+                                    <th class="p-4">Harga</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-produk-body">
+                                <!-- Diisi via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB: RIWAYAT PENJUALAN -->
+                <div id="tab-riwayat" class="tab-content hidden bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-stone-50 border-b border-stone-200 text-stone-500 font-semibold text-sm">
+                                <th class="p-4">Waktu & ID</th>
+                                <th class="p-4">Item Terjual</th>
+                                <th class="p-4">Total Pendapatan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-riwayat-body">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- LOGIC JAVASCRIPT -->
+    <script>
+        // Data Awal Mockup (Disimpan ke LocalStorage agar tidak hilang saat di-refresh)
+        let produk = JSON.parse(localStorage.getItem('coffee_products')) || [
+            { id: 1, nama: 'Espresso Single', harga: 15000, kategori: 'Coffee' },
+            { id: 2, nama: 'Es Kopi Susu Aren', harga: 22000, kategori: 'Coffee' },
+            { id: 3, nama: 'Matcha Latte', harga: 24000, kategori: 'Non-Coffee' },
+            { id: 4, nama: 'Croissant Butter', harga: 18000, kategori: 'Snack' }
+        ];
+
+        let transaksi = JSON.parse(localStorage.getItem('coffee_transactions')) || [];
+        let keranjang = [];
+
+        // Fungsi Ganti Tab Aplikasi
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-white');
+                btn.classList.add('text-stone-400', 'hover:bg-stone-800');
+            });
+            
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            activeBtn.classList.remove('text-stone-400', 'hover:bg-stone-800');
+            activeBtn.classList.add('bg-amber-600', 'text-white');
+
+            const titles = { dashboard: 'Dashboard Overview', kasir: 'Point of Sale (POS)', produk: 'Kelola Menu Resto', riwayat: 'Riwayat Log Penjualan' };
+            document.getElementById('page-title').innerText = titles[tabName];
+
+            renderAll();
+        }
+
+        // Render Seluruh Komponen Data
+        function renderAll() {
+            localStorage.setItem('coffee_products', JSON.stringify(produk));
+            localStorage.setItem('coffee_transactions', JSON.stringify(transaksi));
+
+            // 1. Hitung Stats Dashboard
+            const totalPendapatan = transaksi.reduce((sum, t) => sum + t.total, 0);
+            const totalCup = transaksi.reduce((sum, t) => sum + t.totalQty, 0);
+            document.getElementById('stat-income').innerText = `Rp ${totalPendapatan.toLocaleString('id-ID')}`;
+            document.getElementById('stat-sold').innerText = `${totalCup} Item`;
+            document.getElementById('stat-items').innerText = `${produk.length} Menu`;
+
+            // 2. Render Grid Kasir
+            const gridKasir = document.getElementById('pos-menu-grid');
+            gridKasir.innerHTML = produk.map(p => `
+                <div onclick="tambahKeKeranjang(${p.id})" class="bg-white p-4 rounded-xl border border-stone-200 hover:border-amber-500 cursor-pointer transition shadow-xs flex flex-col justify-between h-32 select-none">
+                    <div>
+                        <span class="text-xs font-semibold text-amber-600 px-2 py-0.5 bg-amber-50 rounded-full">${p.kategori}</span>
+                        <h4 class="font-bold text-stone-900 mt-2 line-clamp-1">${p.nama}</h4>
+                    </div>
+                    <p class="text-sm font-semibold text-stone-600">Rp ${p.harga.toLocaleString('id-ID')}</p>
+                </div>
+            `).join('');
+
+            // 3. Render Tabel Produk Settings
+            const tableBody = document.getElementById('table-produk-body');
+            tableBody.innerHTML = produk.length ? produk.map(p => `
+                <tr class="border-b border-stone-100 hover:bg-stone-50/80 text-sm">
+                    <td class="p-4 font-medium text-stone-900">${p.nama}</td>
+                    <td class="p-4 text-stone-500">${p.kategori}</td>
+                    <td class="p-4">Rp ${p.harga.toLocaleString('id-ID')}</td>
+                    <td class="p-4 text-center">
+                        <button onclick="hapusProduk(${p.id})" class="text-rose-600 hover:text-rose-800 cursor-pointer p-1"><i class="fa-solid fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('') : `<tr><td colspan="4" class="text-center p-4 text-stone-400 text-sm">Belum ada menu terdaftar</td></tr>`;
+
+            // 4. Render Riwayat
+            const tableRiwayat = document.getElementById('table-riwayat-body');
+            tableRiwayat.innerHTML = transaksi.length ? transaksi.map(t => `
+                <tr class="border-b border-stone-100 text-sm">
+                    <td class="p-4"><span class="font-mono text-xs text-stone-400">${t.id}</span><br><span class="text-xs text-stone-500">${t.waktu}</span></td>
+                    <td class="p-4 text-stone-600">${t.items.map(i => `${i.nama} (x${i.qty})`).join(', ')}</td>
+                    <td class="p-4 font-semibold text-stone-900">Rp ${t.total.toLocaleString('id-ID')}</td>
+                </tr>
+            `).reverse().join('') : `<tr><td colspan="3" class="text-center p-4 text-stone-400 text-sm">Belum ada transaksi terekam</td></tr>`;
+        }
+
+        // Logic POS / Kasir
+        function tambahKeKeranjang(id) {
+            const prod = produk.find(p => p.id === id);
+            const ada = keranjang.find(k => k.id === id);
+            if(ada) {
+                ada.qty++;
+            } else {
+                keranjang.push({ ...prod, qty: 1 });
+            }
+            renderKeranjang();
+        }
+
+        function ubahQty(id, delta) {
+            const item = keranjang.find(k => k.id === id);
+            item.qty += delta;
+            if(item.qty <= 0) {
+                keranjang = keranjang.filter(k => k.id !== id);
+            }
+            renderKeranjang();
+        }
+
+        function renderKeranjang() {
+            const container = document.getElementById('cart-items');
+            if(!keranjang.length) {
+                container.innerHTML = `<p class="text-stone-400 text-center py-8 text-sm">Keranjang masih kosong</p>`;
+                document.getElementById('cart-total').innerText = 'Rp 0';
+                hitungKembalian();
+                return;
+            }
+
+            container.innerHTML = keranjang.map(k => `
+                <div class="flex items-center justify-between bg-stone-50 p-2.5 rounded-lg border border-stone-200/40 text-sm">
+                    <div class="flex-1 min-w-0 pr-2">
+                        <h5 class="font-semibold text-stone-900 truncate">${k.nama}</h5>
+                        <span class="text-xs text-stone-500">@ Rp ${k.harga.toLocaleString('id-ID')}</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="ubahQty(${k.id}, -1)" class="w-6 h-6 rounded bg-stone-200 flex items-center justify-center font-bold text-xs cursor-pointer hover:bg-stone-300">-</button>
+                        <span class="font-bold w-6 text-center text-xs">${k.qty}</span>
+                        <button onclick="ubahQty(${k.id}, 1)" class="w-6 h-6 rounded bg-stone-200 flex items-center justify-center font-bold text-xs cursor-pointer hover:bg-stone-300">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = keranjang.reduce((sum, k) => sum + (k.harga * k.qty), 0);
+            document.getElementById('cart-total').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            hitungKembalian();
+        }
+
+        function hitungKembalian() {
+            const total = keranjang.reduce((sum, k) => sum + (k.harga * k.qty), 0);
+            const bayar = parseInt(document.getElementById('input-bayar').value) || 0;
+            const kembalian = bayar - total;
+            
+            const el = document.getElementById('text-kembalian');
+            if(kembalian < 0) {
+                el.innerText = 'Uang Kurang';
+                el.className = 'font-bold text-rose-600';
+            } else {
+                el.innerText = `Rp ${kembalian.toLocaleString('id-ID')}`;
+                el.className = 'font-bold text-emerald-600';
+            }
+        }
+
+        function prosesTransaksi() {
+            if(!keranjang.length) return alert('Keranjang masih kosong!');
+            const total = keranjang.reduce((sum, k) => sum + (k.harga * k.qty), 0);
+            const bayar = parseInt(document.getElementById('input-bayar').value) || 0;
+            
+            if(bayar < total) return alert('Jumlah uang pembayaran tidak mencukupi!');
+
+            const nota = {
+                id: 'TRX-' + Date.now().toString().slice(-6),
+                waktu: new Date().toLocaleString('id-ID'),
+                items: [...keranjang],
+                total: total,
+                totalQty: keranjang.reduce((sum, k) => sum + k.qty, 0)
+            };
+
+            transaksi.push(nota);
+            alert(`Transaksi Berhasil!\nID: ${nota.id}\nKembalian: Rp ${(bayar - total).toLocaleString('id-ID')}`);
+            
+            // Reset Kasir
+            keranjang = [];
+            document.getElementById('input-bayar').value = '';
+            renderKeranjang();
+            renderAll();
+        }
+
+        // Logic CRUD Produk
+        function simpanProduk(e) {
+            e.preventDefault();
+            const nama = document.getElementById('prod-nama').value;
+            const harga = parseInt(document.getElementById('prod-harga').value);
+            const kategori = document.getElementById('prod-kategori').value;
+
+            produk.push({ id: Date.now(), nama, harga, kategori });
+            document.getElementById('form-produk').reset();
+            renderAll();
+        }
+
+        function hapusProduk(id) {
+            if(confirm('Hapus menu ini dari daftar?')) {
+                produk = produk.filter(p => p.id !== id);
+                renderAll();
+            }
+        }
+
+        // Inisialisasi awal saat halaman dibuka
+        renderAll();
+    </script>
+</body>
+</html>

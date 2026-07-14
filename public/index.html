@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Shop Management System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-stone-50 font-sans text-stone-800 min-h-screen flex flex-col justify-between">
+
+    <nav class="bg-stone-800 text-stone-200 px-6 py-4 flex flex-wrap justify-between items-center shadow-md sticky top-0 z-40">
+        <div onclick="pindahHalaman('menu')" class="flex items-center space-x-2 text-xl font-bold text-amber-500 cursor-pointer select-none">
+            <i class="fa-solid fa-mug-hot"></i>
+            <span>Coffee Shop</span>
+        </div>
+        <div class="flex space-x-6 text-sm font-medium mt-2 sm:mt-0 items-center">
+            <button onclick="pindahHalaman('menu')" class="hover:text-amber-500 transition cursor-pointer"><i class="fa-solid fa-house mr-1"></i> Home</button>
+            <button onclick="pindahHalaman('menu')" class="hover:text-amber-500 transition cursor-pointer"><i class="fa-solid fa-utensils mr-1"></i> Menu</button>
+            
+            <button onclick="bukaKeranjang()" class="relative hover:text-amber-500 transition cursor-pointer">
+                <i class="fa-solid fa-shopping-cart mr-1"></i> Keranjang
+                <span id="badge-keranjang" class="absolute -top-2 -right-3 bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold">0</span>
+            </button>
+            
+            <span class="opacity-50">|</span>
+            <button onclick="pindahHalaman('admin')" class="text-amber-400 hover:text-amber-300 font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-gauge mr-1"></i> Dashboard Admin
+            </button>
+        </div>
+    </nav>
+
+    <main class="flex-1 p-8 max-w-7xl mx-auto w-full">
+
+        <div id="halaman-menu" class="space-y-6">
+            <h2 class="text-2xl font-bold text-stone-700 tracking-wide border-b pb-2">Daftar Menu Coffee Shop</h2>
+            <div id="container-menu" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                </div>
+        </div>
+
+        <div id="halaman-admin" class="hidden space-y-6">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h2 class="text-2xl font-bold text-stone-700 tracking-wide"><i class="fa-solid fa-lock mr-2 text-amber-600"></i>Panel Manajemen Admin</h2>
+                <button onclick="pindahHalaman('menu')" class="bg-stone-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-stone-700 transition cursor-pointer">
+                    <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Menu
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-md border border-stone-200 h-fit">
+                    <h3 class="text-lg font-bold mb-4 text-stone-800"><i class="fa-solid fa-plus-circle mr-2 text-amber-600"></i>Tambah Menu Baru</h3>
+                    <form id="form-tambah-menu" onsubmit="tambahMenuBaru(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-stone-600 mb-1">Nama Kopi / Menu</label>
+                            <input type="text" id="menu-nama" required class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-amber-600" placeholder="Contoh: Caramel Macchiato">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-600 mb-1">Deskripsi Singkat</label>
+                            <textarea id="menu-deskripsi" required rows="2" class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-amber-600" placeholder="Contoh: Espresso dengan sirup karamel"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-600 mb-1">Harga (Rp)</label>
+                            <input type="number" id="menu-harga" required class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-amber-600" placeholder="Contoh: 26000">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-600 mb-1">URL Gambar</label>
+                            <input type="url" id="menu-gambar" class="w-full px-3 py-2 border border-stone-300 rounded-lg focus:outline-amber-600" placeholder="Masukkan link gambar atau kosongkan">
+                        </div>
+                        <button type="submit" class="w-full bg-amber-600 text-white font-semibold py-2.5 rounded-lg hover:bg-amber-700 transition shadow-sm cursor-pointer">
+                            <i class="fa-solid fa-save mr-1"></i> Simpan & Publikasikan
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-md border border-stone-200 overflow-hidden">
+                    <div class="bg-stone-100 px-4 py-3 font-semibold text-stone-700 border-b">Daftar Aktif Menu Saat Ini</div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-stone-50 border-b border-stone-200 text-stone-500 font-semibold">
+                                    <th class="p-4">Menu</th>
+                                    <th class="p-4">Harga</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabel-admin-menu">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="modal-keranjang" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white w-full max-w-md rounded-xl shadow-xl overflow-hidden flex flex-col max-h-[80vh]">
+            <div class="bg-stone-800 text-white px-5 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-shopping-basket text-amber-500 mr-2"></i>Keranjang Belanja Anda</h3>
+                <button onclick="tutupKeranjang()" class="text-stone-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="list-item-keranjang" class="p-5 overflow-y-auto space-y-3 flex-1">
+                </div>
+            <div class="p-5 border-t border-stone-100 bg-stone-50 space-y-3">
+                <div class="flex justify-between font-bold text-base text-stone-900">
+                    <span>Total Pembayaran:</span>
+                    <span id="total-harga-keranjang">Rp 0</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="tutupKeranjang()" class="w-full border border-stone-300 rounded-lg py-2 text-stone-600 font-medium hover:bg-stone-100 transition cursor-pointer text-sm">Lanjut Pilih Kopi</button>
+                    <button onclick="checkoutSelesai()" class="w-full bg-emerald-600 text-white rounded-lg py-2 font-medium hover:bg-emerald-700 transition cursor-pointer text-sm">Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-stone-800 text-stone-400 text-center py-6 text-xs border-t border-stone-700 mt-12">
+        <p class="font-semibold text-stone-300 text-sm mb-1">Coffee Shop Management System</p>
+        <p class="mb-2">Jl. Coffee No.123 • Jakarta</p>
+        <p>&copy; 2026 Coffee Shop. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const GAMBAR_DEFAULT = "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=500&q=80";
+
+        // Data Menu Utama
+        let daftarMenu = JSON.parse(localStorage.getItem('coffee_menu_data')) || [
+            { id: 1, nama: 'Espresso', deskripsi: 'Kopi Espresso murni', harga: 20000, gambar: 'https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=500&q=80' },
+            { id: 2, nama: 'Cappuccino', deskripsi: 'Espresso dengan susu dan foam tebal', harga: 25000, gambar: 'https://images.unsplash.com/photo-1534778101976-62847782c213?w=500&q=80' },
+            { id: 3, nama: 'Cafe Latte', deskripsi: 'Espresso dengan susu hangat dan sedikit foam', harga: 25000, gambar: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500&q=80' },
+            { id: 4, nama: 'Americano', deskripsi: 'Espresso dicampur air panas', harga: 22000, gambar: 'https://images.unsplash.com/photo-1551046713-247000af434d?w=500&q=80' },
+            { id: 5, nama: 'Mocha', deskripsi: 'Perpaduan espresso kental dan sirup cokelat premium', harga: 28000, gambar: 'https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?w=500&q=80' }
+        ];
+
+        // Data Penyimpanan Keranjang Belanja
+        let dataKeranjang = JSON.parse(localStorage.getItem('coffee_cart_data')) || [];
+
+        // Fungsi Navigasi Halaman
+        function pindahHalaman(namaHalaman) {
+            if (namaHalaman === 'menu') {
+                document.getElementById('halaman-menu').classList.remove('hidden');
+                document.getElementById('halaman-admin').classList.add('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll halus ke atas
+            } else if (namaHalaman === 'admin') {
+                document.getElementById('halaman-menu').classList.add('hidden');
+                document.getElementById('halaman-admin').classList.remove('hidden');
+            }
+            renderAplikasi();
+        }
+
+        // Fungsi Operasi Keranjang Pop-Up
+        function bukaKeranjang() {
+            document.getElementById('modal-keranjang').classList.remove('hidden');
+            renderKeranjang();
+        }
+
+        function tutupKeranjang() {
+            document.getElementById('modal-keranjang').classList.add('hidden');
+        }
+
+        function tambahKeKeranjang(id) {
+            const produkTerpilih = daftarMenu.find(m => m.id === id);
+            const itemAda = dataKeranjang.find(k => k.id === id);
+
+            if (itemAda) {
+                itemAda.qty += 1;
+            } else {
+                dataKeranjang.push({ ...produkTerpilih, qty: 1 });
+            }
+            renderAplikasi();
+            renderKeranjang();
+        }
+
+        function ubahQtyKeranjang(id, perubahan) {
+            const item = dataKeranjang.find(k => k.id === id);
+            if (item) {
+                item.qty += perubahan;
+                if (item.qty <= 0) {
+                    dataKeranjang = dataKeranjang.filter(k => k.id !== id);
+                }
+            }
+            renderAplikasi();
+            renderKeranjang();
+        }
+
+        function renderKeranjang() {
+            const container = document.getElementById('list-item-keranjang');
+            const totalHargaLabel = document.getElementById('total-harga-keranjang');
+
+            if (dataKeranjang.length === 0) {
+                container.innerHTML = `<div class="text-center text-stone-400 py-8 text-sm"><i class="fa-solid fa-basket-shopping text-3xl mb-2 block"></i>Keranjang Anda masih kosong.</div>`;
+                totalHargaLabel.innerText = "Rp 0";
+                return;
+            }
+
+            container.innerHTML = dataKeranjang.map(item => `
+                <div class="flex items-center justify-between border-b pb-2 text-sm">
+                    <div class="flex items-center space-x-3">
+                        <img src="${item.gambar || GAMBAR_DEFAULT}" class="w-10 h-10 object-cover rounded">
+                        <div>
+                            <p class="font-semibold text-stone-800">${item.nama}</p>
+                            <p class="text-xs text-stone-500">Rp ${parseInt(item.harga).toLocaleString('id-ID')}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="ubahQtyKeranjang(${item.id}, -1)" class="w-6 h-6 bg-stone-200 hover:bg-stone-300 rounded font-bold text-xs cursor-pointer">-</button>
+                        <span class="font-bold text-xs w-5 text-center">${item.qty}</span>
+                        <button onclick="ubahQtyKeranjang(${item.id}, 1)" class="w-6 h-6 bg-stone-200 hover:bg-stone-300 rounded font-bold text-xs cursor-pointer">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = dataKeranjang.reduce((acc, item) => acc + (item.harga * item.qty), 0);
+            totalHargaLabel.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        function checkoutSelesai() {
+            alert("Terima kasih! Pesanan kopi Anda telah diterima dan sedang diproses.");
+            dataKeranjang = [];
+            tutupKeranjang();
+            renderAplikasi();
+        }
+
+        // Render Seluruh Komponen Utama Halaman
+        function renderAplikasi() {
+            localStorage.setItem('coffee_menu_data', JSON.stringify(daftarMenu));
+            localStorage.setItem('coffee_cart_data', JSON.stringify(dataKeranjang));
+
+            // Update Angka Badge Keranjang di Navbar
+            const totalItemDiKeranjang = dataKeranjang.reduce((acc, item) => acc + item.qty, 0);
+            document.getElementById('badge-keranjang').innerText = totalItemDiKeranjang;
+
+            // RENDER CARD DAFTAR MENU (USER)
+            const containerMenu = document.getElementById('container-menu');
+            containerMenu.innerHTML = daftarMenu.map(menu => `
+                <div class="bg-white rounded-xl shadow-md border border-stone-200/80 overflow-hidden flex flex-col justify-between hover:shadow-lg transition">
+                    <div>
+                        <div class="h-48 overflow-hidden bg-stone-200">
+                            <img src="${menu.gambar || GAMBAR_DEFAULT}" alt="${menu.nama}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-4 space-y-1">
+                            <h3 class="font-bold text-lg text-stone-900">${menu.nama}</h3>
+                            <p class="text-xs text-stone-500 line-clamp-2">${menu.deskripsi}</p>
+                            <p class="text-emerald-600 font-semibold text-sm pt-1">Rp ${parseInt(menu.harga).toLocaleString('id-ID')}</p>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-0">
+                        <button onclick="tambahKeKeranjang(${menu.id})" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold py-2 rounded-lg transition cursor-pointer">
+                            Tambah ke Keranjang
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // RENDER TABEL PANEL ADMIN
+            const tabelAdmin = document.getElementById('tabel-admin-menu');
+            if (daftarMenu.length === 0) {
+                tabelAdmin.innerHTML = `<tr><td colspan="3" class="text-center p-4 text-stone-400">Belum ada menu yang terdaftar.</td></tr>`;
+            } else {
+                tabelAdmin.innerHTML = daftarMenu.map(menu => `
+                    <tr class="border-b border-stone-100 hover:bg-stone-50 transition">
+                        <td class="p-4 font-medium text-stone-900 flex items-center space-x-3">
+                            <img src="${menu.gambar || GAMBAR_DEFAULT}" class="w-10 h-10 object-cover rounded-md bg-stone-100">
+                            <div>
+                                <p class="font-semibold">${menu.nama}</p>
+                                <p class="text-xs text-stone-400 truncate max-w-xs">${menu.deskripsi}</p>
+                            </div>
+                        </td>
+                        <td class="p-4 text-stone-600">Rp ${parseInt(menu.harga).toLocaleString('id-ID')}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="hapusMenu(${menu.id})" class="text-red-500 hover:text-red-700 p-1.5 cursor-pointer">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Tambah Menu Baru via Admin Form
+        function tambahMenuBaru(event) {
+            event.preventDefault();
+            const nama = document.getElementById('menu-nama').value;
+            const deskripsi = document.getElementById('menu-deskripsi').value;
+            const harga = parseInt(document.getElementById('menu-harga').value);
+            let gambar = document.getElementById('menu-gambar').value.trim();
+
+            if (!gambar) {
+                gambar = GAMBAR_DEFAULT;
+            }
+
+            const menuBaru = { id: Date.now(), nama, deskripsi, harga, gambar };
+            daftarMenu.push(menuBaru);
+            document.getElementById('form-tambah-menu').reset();
+            alert(`Sukses! Menu "${nama}" berhasil ditambahkan.`);
+            renderAplikasi();
+        }
+
+        // Hapus Menu via Admin Panel
+        function hapusMenu(id) {
+            if (confirm("Apakah Anda yakin ingin menghapus menu ini?")) {
+                daftarMenu = daftarMenu.filter(item => item.id !== id);
+                dataKeranjang = dataKeranjang.filter(item => item.id !== id); // Hapus juga dari keranjang jika ada
+                renderAplikasi();
+            }
+        }
+
+        // Inisialisasi awal saat web dimuat
+        renderAplikasi();
+    </script>
+</body>
+</html>
